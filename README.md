@@ -87,7 +87,7 @@
 - `numpy` — 向量运算与相似度计算
 - `scikit-learn` — TF-IDF 文本向量化
 - `pymysql` — MySQL 数据库操作
-- `gradio` — Web UI 框架
+- `gradio>=4.0,<6.0` — Web UI 框架（兼容 4.x 和 5.x）
 - `fastapi` / `uvicorn` — REST API 服务
 - `mcp` — MCP 协议支持
 - `langgraph` — Agent 状态机构架（StateGraph）
@@ -120,6 +120,7 @@ D:\leukemia-agent\
 ├── Dockerfile             # Docker 镜像构建
 ├── docker-compose.yml     # Docker Compose 编排
 ├── .gitignore             # Git 忽略规则
+├── .env                   # 环境变量文件（可选，已 gitignore）
 │
 ├── medical_docs\          # 医学文档目录（知识库原始文档）
 │   ├── *.txt              # 文本格式文档
@@ -130,6 +131,7 @@ D:\leukemia-agent\
 │   ├── test_embeddings.py # 向量化引擎测试
 │   └── test_rag.py        # RAG 检索流程测试
 │
+├── venv\                  # 虚拟环境（本地生成，已 gitignore）
 ├── logs\                  # 日志输出目录（自动创建）
 └── tfidf_vectorizer.pkl   # TF-IDF 向量化器缓存文件（自动生成）
 ```
@@ -140,13 +142,20 @@ D:\leukemia-agent\
 
 ### 4.1 安装 Python
 
-需要 Python 3.9 或更高版本。项目在 Python 3.9 下验证通过。
+需要 Python 3.10 或更高版本。推荐 Python 3.12+。项目在 Python 3.13 下验证通过。
 
-### 4.2 安装依赖
+### 4.2 创建虚拟环境（推荐）
 
 ```bash
 cd D:\leukemia-agent
+python -m venv venv
+.\venv\Scripts\activate     # Windows
 pip install -r requirements.txt
+```
+
+每次运行前需要激活虚拟环境：
+```bash
+.\venv\Scripts\activate
 ```
 
 ### 4.3 启动 MySQL
@@ -178,10 +187,20 @@ docker run -d \
 
 ### 4.4 获取 API Key
 
-项目默认使用 DeepSeek API。需要先在 [DeepSeek 官网](https://platform.deepseek.com/) 注册并获取 API Key，然后填入 `config.py`：
+项目默认使用 DeepSeek API。需要先在 [DeepSeek 官网](https://platform.deepseek.com/) 注册并获取 API Key。
 
+配置方式一（推荐）：填入 `config.py` 中
 ```python
 DEEPSEEK_API_KEY = "sk-你的API Key"
+```
+
+配置方式二：通过环境变量（优先级更高）
+```bash
+# Windows PowerShell
+$env:DEEPSEEK_API_KEY="sk-你的API Key"
+
+# Linux/Mac
+export DEEPSEEK_API_KEY="sk-你的API Key"
 ```
 
 ### 4.5 构建知识库
@@ -249,10 +268,16 @@ python rag_agent.py
 ### 场景三：Web 图形界面（推荐）
 
 ```bash
+.\venv\Scripts\activate     # 激活虚拟环境
 python app_gradio.py
 ```
 
 然后浏览器访问 `http://localhost:7860`
+
+**界面功能：**
+- 左侧历史记录侧边栏 — 查看、加载、新建、删除会话
+- 右侧对话区 — 输入问题，流式回答
+- 对话自动保存到数据库，刷新不丢失
 
 ### 场景四：启动 REST API
 
@@ -337,9 +362,12 @@ RAG（Retrieval-Augmented Generation，检索增强生成）版本。在基础�
 新版 `app_gradio.py` 包含三个标签页：
 
 **标签页一：对话（💬）**
+- **历史记录侧边栏**：左侧显示所有历史会话，支持加载、新建、删除会话
+- **会话持久化**：对话自动保存到 MySQL，刷新页面不会丢失历史
 - 聊天机器人界面，支持流式输出
-- 清空对话按钮
+- 发送按钮 + Enter 键发送，Shift+Enter 换行
 - 示例问题快速填充
+- 清空当前对话按钮
 
 **标签页二：知识库管理（📚）**
 - 查看知识库状态（文档数、片段数）
@@ -927,7 +955,7 @@ LOG_LEVEL = "DEBUG"  # 默认 INFO
 ```
 
 ### Q9: Gradio 启动报错 "TypeError: argument of type 'bool' is not iterable"？
-这是 Gradio 4.44.1 版本的一个已知 bug，已在代码中通过 monkey-patch 修复。如果更新 Gradio 到修复版本后，可以移除 `app_gradio.py` 开头的补丁代码。
+这是 Gradio 4.44.1 版本的一个已知 bug，已在代码中通过 monkey-patch 修复（仅 Gradio 4.x 时生效）。Gradio 5.x 无需此补丁。
 
 ### Q10: 所有启动方式都需要 MySQL 吗？
 不需要。只有以下功能需要 MySQL：
