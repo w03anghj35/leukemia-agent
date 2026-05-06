@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pkl
+*.pickle
+
+# 环境变量
+.env
+.env.local
+
+# 我们临时创建的图片/文件（不是你项目本身的）
+image.jpg
+image.png
+ocr.ps1
+generate_interview_doc.py
+大模型_RAG_面试逐字稿.docx
+
+# IDE
+.idea/
+.vscode/
+
+# 虚拟环境
+venv/
+.venv/
+env/
+
+# 系统
+Thumbs.db
+.DS_Store
+
+# 日志
+logs/
+
+# 测试缓存
+.pytest_cache/
+
+# 模型/数据（大的二进制文件）
+*.pth
+*.pt
+*.bin
+*.onnx
+medical_docs/*.pdf
